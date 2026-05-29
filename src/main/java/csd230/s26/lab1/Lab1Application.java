@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 
@@ -22,6 +23,8 @@ public class Lab1Application implements CommandLineRunner {
     private final CartRepository cartRepository;
     private final LaptopRepository laptopRepository;
     private final PhoneRepository phoneRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
 
     // Hardened Constructor Injection (Standard for S26)
     public Lab1Application(BookRepository bookRepository,
@@ -31,7 +34,9 @@ public class Lab1Application implements CommandLineRunner {
                            ProductRepository productRepository,
                            CartRepository cartRepository,
                            LaptopRepository laptopRepository,
-                           PhoneRepository phoneRepository) {
+                           PhoneRepository phoneRepository,
+                           PasswordEncoder passwordEncoder,
+                           UserRepository userRepository) {
         this.bookRepository = bookRepository;
         this.magazineRepository = magazineRepository;
         this.discMagRepository = discMagRepository;
@@ -40,6 +45,8 @@ public class Lab1Application implements CommandLineRunner {
         this.cartRepository = cartRepository;
         this.laptopRepository = laptopRepository;
         this.phoneRepository = phoneRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
     }
 
     public static void main(String[] args) {
@@ -174,7 +181,6 @@ public class Lab1Application implements CommandLineRunner {
         cartRepository.findAll().forEach(c -> {
             System.out.println("Cart ID: " + c.getId());
             c.getProducts().forEach(p -> System.out.println(" - Contains: " + p.toString()));
-            System.out.println(c.toString());
         });
 
         System.out.println("\n--- Query Testing ---");
@@ -196,5 +202,19 @@ public class Lab1Application implements CommandLineRunner {
         // 4. Test Custom Range Query
         System.out.println("\nTesting Custom Price Range Query ($15 - $45):");
         productRepository.findProductsInPriceRange(15.0, 45.0).forEach(System.out::println);
+
+        // ------------------------------------
+        // CREATE USERS (Lecture 2.6)
+        // ------------------------------------
+
+        // Admin User (Can Add/Edit/Delete)
+        UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+        userRepository.save(admin);
+
+        // Regular User (Can only View/Buy)
+        UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+        userRepository.save(user);
+
+        System.out.println("Default users created: admin/admin and user/user");
     }
 }
